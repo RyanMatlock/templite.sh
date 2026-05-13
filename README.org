@@ -3,4 +3,45 @@
 =templite.py= aims to be a simple, lightweight program for substituting fields in
 a template.
 
-* Example
+* A simple example
+Let's say I've got a file, =config.ini=, that looks like this
+
+#+begin_src conf
+  [foo]
+  BAR = public_value
+  BAZ = super_secret_value
+  QUX = another_public_value
+#+end_src
+
+At some point I might want to edit it, and I also might want to check it into a
+git repo. Having =super_secret_value= in my repo could cost me [[https://oag.dc.gov/release/ag-racine-reaches-148-million-nationwide][$148M]], so I don't
+want to do that.
+
+Instead, what I would like to do is create two files, =config.secrets= and
+=config_template.ini=, which are processed by =templite.py= into =config.ini=. Note
+that =config_template.ini= could be safely checked into the git repo, while
+=config.secrets= and =config.ini= would be added to =.gitignore=.
+
+=config_template.ini=:
+
+#+begin_src conf
+  [foo]
+  BAR = public_value
+  BAZ = {% BAZ_SECRET_VALUE %}
+  QUX = another_public_value
+#+end_src
+
+=config.secrets=:
+
+#+begin_src conf
+  BAZ_SECRET_VALUE = super_secret_value
+#+end_src
+
+Using =templite= in the following manner
+
+#+begin_src shell
+  templite config_template.ini config.secrets > config.ini
+#+end_src
+
+we can recover the original =config.ini=, but now our secrets can be safely kept
+out of our repo.
