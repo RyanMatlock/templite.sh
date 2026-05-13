@@ -1,0 +1,6 @@
+#+title: templite.py
+
+=templite.py= aims to be a simple, lightweight program for substituting fields in
+a template.
+
+* Example
