@@ -42,3 +42,19 @@ def test_delimiters_with_pipe_character():
         delim_begin='<|',
         delim_end='|>'
     ) == 'foo = pass1234'
+
+def test_delimiters_with_exclamation_marks():
+    assert substitute(
+        {'SECRET_VALUE': 'pass1234'},
+        r'foo = <!SECRET_VALUE!>',
+        delim_begin='<!',
+        delim_end='!>'
+    ) == 'foo = pass1234'
+
+def test_delimiters_with_identical_begin_and_end():
+    assert substitute(
+        {'SECRET_VALUE': 'pass1234'},
+        r'foo=!!SECRET_VALUE!!',
+        delim_begin='!!',
+        delim_end='!!'
+    ) == 'foo=pass1234'
