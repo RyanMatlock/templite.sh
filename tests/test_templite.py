@@ -24,3 +24,11 @@ def test_multiple_lines():
 admittance_password = '{% GATE_PW %}'"""
     ) == r"""CRM114_prefix = 'OPE'
 admittance_password = 'Fidelio'"""
+
+def test_ensure_substitution_doesnt_clobber_key():
+    assert substitute(
+        {
+            'PRIVATE_KEY': '16212c770443dca6',
+        },
+        r'PRIVATE_KEY={%PRIVATE_KEY%}'
+    ) == 'PRIVATE_KEY=16212c770443dca6'
