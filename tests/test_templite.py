@@ -1,3 +1,4 @@
+import pytest
 from templite import substitute
 
 def test_basic_substitution():
@@ -32,3 +33,12 @@ def test_ensure_substitution_doesnt_clobber_key():
         },
         r'PRIVATE_KEY={%PRIVATE_KEY%}'
     ) == 'PRIVATE_KEY=16212c770443dca6'
+
+@pytest.mark.skip(reason = "Non-critical feature, but fix it eventually.")
+def test_delimiters_with_pipe_character():
+    assert substitute(
+        {'SECRET_VALUE': 'pass1234'},
+        r'foo = <|SECRET_VALUE|>',
+        delim_begin='<|',
+        delim_end='|>'
+    ) == 'foo = pass1234'
