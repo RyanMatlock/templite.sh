@@ -12,6 +12,16 @@ e.g. ~-d=[! !]~ or ~--delimiters=<< >>~.
 E.g. =-k, --keys= for the key-value pairs (or maybe =-s, --subs= because they're
 substitutions?), =-t, --template=, and =-o, --output=.
 
+** TODO Refactor to eliminate associative array?
+Right now you're going substitution file \to intermediate strings \to associative
+array \to =sed= argument string, but it is possible to cut out the associative
+array by maybe using a normal indexed array and some light processing to
+extract the key-value pairs on each loop. This is one of those things that
+may or may not hurt performance (although it really shouldn't be that
+critical), and it may or may not enhance portability ([[https://bash-hackers.gabe565.com/syntax/arrays/#indexing][Arrays § Indexing | The
+Bash Hackers Wiki]] suggests that support for indexed arrays preceded associative
+arrays by several years).
+
 * =templite.sh=
 
 I'm doing this in a literate style because I don't know what I'm doing,
