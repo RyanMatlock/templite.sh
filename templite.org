@@ -37,6 +37,28 @@ any lingering whitespace might not be the worst idea.
 #+begin_src shell :tangle templite.sh
   while IFS="" read -r p || [ -n "$p" ]
   do
+    key=$(echo -n "$p" | sed -E 's/[[:space:]]*=.*//; s/[[:space:]]//g')
+    value=$(echo -n "$p" | sed -E 's/^.*=[[:space:]]*//; s/[[:space:]]//g')
+    sub_aarr["${key}"]="${value}"
+  done < $1
+#+end_src
+#+begin_src shell :tangle templite.sh
+  delimiters='{% %}'
+  read -r begin end <<< "$delimiters"
+#+end_src
+#+begin_src shell :tangle templite.sh
+  while read line
+  do
+    for k in "${!sub_aarr[@]}"
+    do
+      replacement="s/${begin}[[:space:]]*${k}[[:space:]]*${end}/${sub_aarr[$k]}/"
+      line=$(echo "$line" | sed -E $replacement)
+    done
+    echo "${line}"
+  done < /dev/stdin
+#+end_src
+  while IFS="" read -r p || [ -n "$p" ]
+  do
     # printf '%s\n' "$p"
     key=$(echo -n "$p" | sed -E 's/[[:space:]]*=.*//; s/[[:space:]]//g')
     value=$(echo -n "$p" | sed -E 's/^.*=[[:space:]]*//; s/[[:space:]]//g')
