@@ -1,10 +1,19 @@
-# -*- after-save-hook: org-babel-tangle -*-
-#+title: templite.py
+#+title: templite README
+#+subtitle: Lightweight template processing
 
-=templite.py= aims to be a simple, lightweight program for substituting fields in
+=templite.sh= aims to be a simple, lightweight script for substituting fields in
 a template.
 
-* A simple example
+* Usage
+
+#+begin_src shell :tangle no
+  </path/to/template.ext | ./templite.sh /path/to/subs.ext2 > /p/2/out.ext
+#+end_src
+
+where =template.ext= contains the text to be replaced by the key-value pairs in
+=subs.ext2=, and =out.ext= is the result.
+
+* Motivation by a simple example
 Let's say I've got a file, =config.ini=, that looks like this
 
 #+begin_src conf
@@ -57,6 +66,10 @@ Hold that thought. I just realized I can probably do this much faster with =bash
 by figuring out how to loop over the =config.secrets= file and piping it into
 =sed=.
 
+Note that there are other (read: better) ways of doing this, e.g. [[https://envsecrets.com/][envsecrets]],
+but sometimes a quick and dirty solution is useful, and this is POSIX-compliant
+=bash=, so it's relatively portable.
+
 * =bash= version
 
 ** Test files
@@ -96,16 +109,16 @@ by figuring out how to loop over the =config.secrets= file and piping it into
 #+end_src
 
 *** =test_templite.sh=
-See [[https://stackoverflow.com/a/345526][How can you diff two pipelines in Bash? | stackoverflow]]
-+See [[https://unix.stackexchange.com/a/11734][How to diff a file and output from the command? | unix.stackexchange]]+
+See [[https://stackoverflow.com/a/345526][How can you diff two pipelines in Bash? | Stack Overflow]]
+# +See [[https://unix.stackexchange.com/a/11734][How to diff a file and output from the command? | unix.stackexchange]]+
 
-This works:
+# This works:
 
-#+begin_src shell :tangle no
-  diff <(<test_conf_template.ini | ./templite.sh test_conf.secrets) test_conf.ini
-#+end_src
+# #+begin_src shell :tangle no
+#   diff <(<test_conf_template.ini | ./templite.sh test_conf.secrets) test_conf.ini
+# #+end_src
 
-+Still working on this:+
+# +Still working on this:+
 
 #+begin_src shell :tangle run_test.sh
   #! /usr/bin/env bash
@@ -120,4 +133,4 @@ This works:
   fi
 #+end_src
 
-Got it.
+# Got it.

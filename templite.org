@@ -1,6 +1,9 @@
 #+title: Literate =templite.sh=
+#+subtitle: Lightweight template processing in =bash=
 
-I'm only doing this in a literate style because I don't know what I'm doing,
+* =templite.sh=
+
+I'm doing this in a literate style because I don't know what I'm doing,
 and I don't trust my future self to understand what I've done if/when I need to
 modify this.
 
@@ -9,6 +12,9 @@ Per [[https://stackoverflow.com/a/3467959][How to define hash tables in Bash? | 
 
 #+begin_src shell :tangle templite.sh
   #! /usr/bin/env bash
+
+  # templite.sh
+  # lightweight template processing
 
   MIN_BASH_VERSION=4
   if [ "${BASH_VERSION%%.*}" -lt "$MIN_BASH_VERSION" ]
@@ -22,7 +28,21 @@ Per [[https://stackoverflow.com/a/3467959][How to define hash tables in Bash? | 
   declare -A sub_aarr
 #+end_src
 
-「TODO: insert link about iterating over a file in =bash=」
+[[https://stackoverflow.com/a/1521498][Looping through the content of a file in Bash | Stack Overflow]] (I'm following
+the example that accounts for a missing newline before EOF); [[https://bash.cyberciti.biz/guide/$IFS][$IFS | nixCraft
+wiki]]: Internal Field Separator. The =done < $1= at the end of the loop means it
+takes the first argument to the script as input, which in this case is the file
+containing the key-value pairs.
+
+Note that the key-value pairs are assumed to come one per line and be separated
+by an equals sign as follows:
+
+#+begin_example
+  FOO=value1
+  BAR = value2
+#+end_example
+
+Whitespace around the equals sign is ignored.
 
 [[https://www.baeldung.com/linux/gnu-bsd-stream-editor][GNU sed vs. BSD sed | Baeldung]] shows that the built-in MacOS =sed= (derived from
 BSD) is relatively limited. When you're using the online [[https://sed.js.org/][GNU sed REPL]] to test
@@ -42,10 +62,17 @@ any lingering whitespace might not be the worst idea.
     sub_aarr["${key}"]="${value}"
   done < $1
 #+end_src
+
+[[https://linuxize.com/post/bash-split-string/][Bash Split String: Split a String by Delimiter | Linuxize]]
+
 #+begin_src shell :tangle templite.sh
   delimiters='{% %}'
   read -r begin end <<< "$delimiters"
 #+end_src
+
+For each line in =stdin= (see [[https://stackoverflow.com/a/7045517][How to read from a file or standard input in Bash |
+Stack Overflow]]), try to apply the replacements in =sub_aarr= using =sed=:
+
 #+begin_src shell :tangle templite.sh
   while read line
   do
@@ -57,6 +84,59 @@ any lingering whitespace might not be the worst idea.
     echo "${line}"
   done < /dev/stdin
 #+end_src
+
+See [[https://www.gnu.org/software/bash/manual/html_node/Shell-Parameter-Expansion.html][Shell Parameter Expansion | GNU Bash Reference Manual]] for more info about
+how you could maybe replace =/dev/stdin= with something like =${2:-/dev/stdin}= if
+you wanted an alternate way of calling the script. In any case, for now, the
+template file should be piped into =templite.sh=.
+
+Template files could look look something like
+
+#+begin_src html :tangle no
+  <body>
+    <p>Nullam eu ante vel est <span class=foo>{% REPLACEMENT_KEY_1 %}</span>.
+    Fusce suscipit, wisi nec facilisis facilisis, est dui fermentum
+    leo, quis tempor ligula erat quis odio. Nunc porta vulputate tellus. Nunc
+    rutrum turpis sed pede. Sed bibendum. Aliquam posuere. Nunc
+    <i>{% REPLACEMENT_KEY_2 %}</i>, augue nec adipiscing interdum, lacus tellus
+    malesuada massa, quis varius mi purus non odio.</p>
+
+    <p>Pellentesque condimentum, magna ut suscipit hendrerit, ipsum augue ornare
+    nulla, non luctus diam neque sit amet urna. "{% REPLACMENT_KEY_3 %}"
+    vulputate vestibulum lorem. Fusce sagittis, libero non molestie mollis,
+    magna orci ultrices dolor, at vulputate neque nulla lacinia eros. Sed id
+    ligula quis est convallis tempor. Curabitur lacinia pulvinar nibh. Nam a
+    <span class=foo>{% REPLACEMENT_KEY_1 %}</span>.</p>
+  </body>
+#+end_src
+
+where replacement text must be on a single line, or they could be something
+like what this was original designed for: configuration files that contain some
+amount of private information that needs to be kept out of version control,
+e.g.
+
+#+begin_src conf :tangle no
+  [planets]
+  Mork="{% MORK_HOMEWORLD %}"
+  Mindy="Earth"
+  Marvin the Martian="Mars"
+  Alf="{% ALF_HOMEWORLD %}"
+#+end_src
+
+* COMMENT Showing my work
+
+
+[[https://www.baeldung.com/linux/gnu-bsd-stream-editor][GNU sed vs. BSD sed | Baeldung]] shows that the built-in MacOS =sed= (derived from
+BSD) is relatively limited. When you're using the online [[https://sed.js.org/][GNU sed REPL]] to test
+things, make sure to pass the =--posix= flag to ensure maximum compatibility. Ah,
+as with most things in life, the answer comes back to Emacs (as in [[https://unix.stackexchange.com/a/352632][Emacs-style
+regexps]]): =[[:space:]]= instead of =\s=.
+
+Note: the second =sed= expression, =s/[[:space:]]//g=, probably isn't necessary and
+may in fact come back to bite me in the future, but I figured getting rid of
+any lingering whitespace might not be the worst idea.
+
+#+begin_src shell :tangle no
   while IFS="" read -r p || [ -n "$p" ]
   do
     # printf '%s\n' "$p"
@@ -178,7 +258,7 @@ Nice.
 
 Nicer!
 
-#+begin_src shell :tangle templite.sh
+#+begin_src shell :tangle no
   delimiters='{% %}'
   read -r begin end <<< "$delimiters"
   # echo "begin: '${begin}'"
