@@ -74,7 +74,7 @@ but sometimes a quick and dirty solution is useful, and this is POSIX-compliant
 
 ** Test files
 *** =test_conf_template.ini=
-#+begin_src conf :tangle test_conf_template.ini
+#+begin_src conf :tangle tests/test_conf_template.ini
   [foo]
   BAR=public_value
   BAZ={% SECRET_KEY %}
@@ -88,14 +88,14 @@ but sometimes a quick and dirty solution is useful, and this is POSIX-compliant
 #+end_src
 
 *** =test_conf.secrets=
-#+begin_src conf :tangle test_conf.secrets
+#+begin_src conf :tangle tests/test_conf.secrets
   ALF_PLANET=Melmac
   MORK_PLANET=Ork
   SECRET_KEY=9976447f2c483a9bbca1b131bc890b0f
 #+end_src
 
 *** =test_conf.ini=
-#+begin_src conf :tangle test_conf.ini
+#+begin_src conf :tangle tests/test_conf.ini
   [foo]
   BAR=public_value
   BAZ=9976447f2c483a9bbca1b131bc890b0f
@@ -108,7 +108,9 @@ but sometimes a quick and dirty solution is useful, and this is POSIX-compliant
   MARVIN=Mars
 #+end_src
 
-*** =test_templite.sh=
+*** =run_test.sh=
+Run this from within the =tests= directory.
+
 See [[https://stackoverflow.com/a/345526][How can you diff two pipelines in Bash? | Stack Overflow]]
 # +See [[https://unix.stackexchange.com/a/11734][How to diff a file and output from the command? | unix.stackexchange]]+
 
@@ -120,11 +122,11 @@ See [[https://stackoverflow.com/a/345526][How can you diff two pipelines in Bash
 
 # +Still working on this:+
 
-#+begin_src shell :tangle run_test.sh
+#+begin_src shell :tangle tests/run_test.sh
   #! /usr/bin/env bash
 
   result="$(diff <( cat test_conf_template.ini | "`
-                 `"./templite.sh test_conf.secrets) test_conf.ini)"
+                 `"../templite.sh test_conf.secrets) test_conf.ini)"
   if [ -z "${result}" ]
   then
     echo "all good ✅"
