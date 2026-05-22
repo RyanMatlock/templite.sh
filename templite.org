@@ -1,0 +1,182 @@
+#+title: Literate =templite.sh=
+
+I'm only doing this in a literate style because I don't know what I'm doing,
+and I don't trust my future self to understand what I've done if/when I need to
+modify this.
+
+Per [[https://stackoverflow.com/a/3467959][How to define hash tables in Bash? | Stack Overflow]], the major version of
+=bash= needs to be at least 4 in order to use associative arrays.
+
+#+begin_src shell :tangle templite.sh
+  #! /usr/bin/env bash
+
+  MIN_BASH_VERSION=4
+  if [ "${BASH_VERSION%%.*}" -lt "$MIN_BASH_VERSION" ]
+  then
+    echo "bash major version must be >= $MIN_BASH_VERSION."
+    echo "Current bash version is ${BASH_VERSION}."
+    echo "Exiting."
+    exit 2
+  fi
+
+  declare -A sub_aarr
+#+end_src
+
+「TODO: insert link about iterating over a file in =bash=」
+
+[[https://www.baeldung.com/linux/gnu-bsd-stream-editor][GNU sed vs. BSD sed | Baeldung]] shows that the built-in MacOS =sed= (derived from
+BSD) is relatively limited. When you're using the online [[https://sed.js.org/][GNU sed REPL]] to test
+things, make sure to pass the =--posix= flag to ensure maximum compatibility. Ah,
+as with most things in life, the answer comes back to Emacs (as in [[https://unix.stackexchange.com/a/352632][Emacs-style
+regexps]]): =[[:space:]]= instead of =\s=.
+
+Note: the second =sed= expression, =s/[[:space:]]//g=, probably isn't necessary and
+may in fact come back to bite me in the future, but I figured getting rid of
+any lingering whitespace might not be the worst idea.
+
+#+begin_src shell :tangle templite.sh
+  while IFS="" read -r p || [ -n "$p" ]
+  do
+    # printf '%s\n' "$p"
+    key=$(echo -n "$p" | sed -E 's/[[:space:]]*=.*//; s/[[:space:]]//g')
+    value=$(echo -n "$p" | sed -E 's/^.*=[[:space:]]*//; s/[[:space:]]//g')
+    # echo "key: ${key}, value: ${value}"
+    sub_aarr["${key}"]="${value}"
+  done < $1
+
+  # for k in "${!substitutions[@]}"
+  # do
+  #   echo -e "key: ${k}\tvalue: ${substitutions[$k]}"
+  # done
+#+end_src
+
+For testing:
+
+#+begin_src shell :tangle no
+  ./templite.sh <(echo -ne "foo=bar\nbaz=qux")
+  ./templite.sh <(echo -ne "foo=bar\nbaz = qux\nMork=Ork")
+#+end_src
+
+bash: how to read in piped input:
+
+https://stackoverflow.com/a/7045517
+
+#+begin_src shell :tangle no
+  while read line
+  do
+    # echo "$line"
+    for k in "${!substitutions[@]}"
+    do
+      # echo -e "key: ${k}\tvalue: ${substitutions[$k]}"
+      replacement="s/${k}/${substitutions[$k]}/"
+      echo "$line" | sed -E $replacement
+    done
+  done < /dev/stdin
+#+end_src
+
+#+begin_example
+  ❱ echo "foo" | ./templite.sh <(echo -ne "foo=bar")
+  bar
+
+  ❱ echo -e "foo\nbaz" | ./templite.sh <(echo -ne "foo=bar\nbaz = qux")
+  bar
+  foo
+  baz
+  qux
+#+end_example
+
+Ok, I see what's going on: you're doing that inner =for= loop and applying it
+even when you should break.
+
+#+begin_src shell :tangle no
+  while read line
+  do
+    # echo "$line"
+    for k in "${!substitutions[@]}"
+    do
+      # echo -e "key: ${k}\tvalue: ${substitutions[$k]}"
+      replacement="s/${k}/${substitutions[$k]}/"
+      line=$(echo "$line" | sed -E $replacement)
+    done
+    echo "${line}"
+  done < /dev/stdin
+#+end_src
+
+#+begin_example
+  ❱ echo -e "foo\nbaz" | ./templite.sh <(echo -ne "foo=bar\nbaz = qux")
+  bar
+  qux
+#+end_example
+
+Nice.
+
+See [[https://www.gnu.org/software/bash/manual/html_node/Shell-Parameter-Expansion.html][Shell Parameter Expansion | GNU Bash Reference Manual]] for more info about
+how you could maybe replace =/dev/stdin= with something like =${2:-/dev/stdin}= if
+you wanted an alternate way of calling the script.
+
+#+begin_example
+  ❱ <test_conf_template.ini | ./templite.sh test_conf.secrets 
+  [foo]
+  BAR=public_value
+  BAZ={% 9976447f2c483a9bbca1b131bc890b0f %}
+  QUX=non_critical_value
+
+  [planets]
+  MORK={% Ork %}
+  MINDY=Earth
+  ALF={% Melmac %}
+  MARVIN=Mars
+#+end_example
+
+Ooh, we are so close!
+
+string arrays: https://stackoverflow.com/a/13402368
+
+[[https://linuxize.com/post/bash-split-string/][Bash Split String: Split a String by Delimiter | Linuxize]]
+
+#+begin_src shell :tangle no
+  ❱ delimiters='|< >|'; \
+    read -r begin end <<< "$delimiters"; \
+    echo "begin: '${begin}'"; \
+    echo "end: '${end}'"
+  begin: '|<'
+  end: '>|'
+#+end_src
+
+Nice.
+
+#+begin_src shell :tangle no
+  ❱ delimiters='{% %}'; \
+    read -r begin end <<< "$delimiters"; \
+    echo "begin: '${begin}'"; \
+    echo "end: '${end}'"
+  begin: '{%'
+  end: '%}'
+#+end_src
+
+Nicer!
+
+#+begin_src shell :tangle templite.sh
+  delimiters='{% %}'
+  read -r begin end <<< "$delimiters"
+  # echo "begin: '${begin}'"
+  # echo "end: '${end}'"
+
+  # for k in "${!sub_aarr[@]}"
+  # do
+  #   echo -e "key: ${k}\tvalue: ${sub_aarr[$k]}"
+  # done
+
+  while read line
+  do
+    # echo "$line"
+    for k in "${!sub_aarr[@]}"
+    do
+      # echo -e "key: ${k}\tvalue: ${sub_aarr[$k]}"
+      replacement="s/${begin}[[:space:]]*${k}[[:space:]]*${end}/${sub_aarr[$k]}/"
+      # replacement="s/${begin} *${k} *${end}/${sub_aarr[$k]}/"
+      line=$(echo "$line" | sed -E $replacement)
+    done
+    echo "${line}"
+  done < /dev/stdin
+#+end_src

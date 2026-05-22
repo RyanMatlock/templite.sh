@@ -1,3 +1,4 @@
+# -*- after-save-hook: org-babel-tangle -*-
 #+title: templite.py
 
 =templite.py= aims to be a simple, lightweight program for substituting fields in
@@ -43,5 +44,80 @@ Using =templite= in the following manner
   templite config_template.ini config.secrets > config.ini
 #+end_src
 
+or
+
+#+begin_src shell
+  cat config_template.ini | templite config.secrets > config.ini
+#+end_src
+
 we can recover the original =config.ini=, but now our secrets can be safely kept
 out of our repo.
+
+Hold that thought. I just realized I can probably do this much faster with =bash=
+by figuring out how to loop over the =config.secrets= file and piping it into
+=sed=.
+
+* =bash= version
+
+** Test files
+*** =test_conf_template.ini=
+#+begin_src conf :tangle test_conf_template.ini
+  [foo]
+  BAR=public_value
+  BAZ={% SECRET_KEY %}
+  QUX=non_critical_value
+
+  [planets]
+  MORK={% MORK_PLANET %}
+  MINDY=Earth
+  ALF={% ALF_PLANET %}
+  MARVIN=Mars
+#+end_src
+
+*** =test_conf.secrets=
+#+begin_src conf :tangle test_conf.secrets
+  ALF_PLANET=Melmac
+  MORK_PLANET=Ork
+  SECRET_KEY=9976447f2c483a9bbca1b131bc890b0f
+#+end_src
+
+*** =test_conf.ini=
+#+begin_src conf :tangle test_conf.ini
+  [foo]
+  BAR=public_value
+  BAZ=9976447f2c483a9bbca1b131bc890b0f
+  QUX=non_critical_value
+
+  [planets]
+  MORK=Ork
+  MINDY=Earth
+  ALF=Melmac
+  MARVIN=Mars
+#+end_src
+
+*** =test_templite.sh=
+See [[https://stackoverflow.com/a/345526][How can you diff two pipelines in Bash? | stackoverflow]]
++See [[https://unix.stackexchange.com/a/11734][How to diff a file and output from the command? | unix.stackexchange]]+
+
+This works:
+
+#+begin_src shell :tangle no
+  diff <(<test_conf_template.ini | ./templite.sh test_conf.secrets) test_conf.ini
+#+end_src
+
++Still working on this:+
+
+#+begin_src shell :tangle run_test.sh
+  #! /usr/bin/env bash
+
+  result="$(diff <( cat test_conf_template.ini | "`
+                 `"./templite.sh test_conf.secrets) test_conf.ini)"
+  if [ -z "${result}" ]
+  then
+    echo "all good ✅"
+  else
+    echo "problem encountered ⚠"
+  fi
+#+end_src
+
+Got it.
