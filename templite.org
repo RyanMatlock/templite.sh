@@ -1,6 +1,17 @@
 #+title: Literate =templite.sh=
 #+subtitle: Lightweight template processing in =bash=
 
+* To-dos
+** TODO Allow for different delimiters
+Have a flag that allows you to pass in delimiters separated by a space,
+e.g. ~-d=[! !]~ or ~--delimiters=<< >>~.
+
+** TODO Add a simple help option with =-h, --help=
+
+** TODO Add flags for specifying the inputs
+E.g. =-k, --keys= for the key-value pairs (or maybe =-s, --subs= because they're
+substitutions?), =-t, --template=, and =-o, --output=.
+
 * =templite.sh=
 
 I'm doing this in a literate style because I don't know what I'm doing,
