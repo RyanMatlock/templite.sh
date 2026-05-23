@@ -70,9 +70,7 @@ Note that there are other (read: better) ways of doing this, e.g. [[https://envs
 but sometimes a quick and dirty solution is useful, and this is POSIX-compliant
 =bash=, so it's relatively portable.
 
-* =bash= version
-
-** Test files
+* Testing
 *** =test_conf_template.ini=
 #+begin_src conf :tangle tests/test_conf_template.ini
   [foo]
@@ -112,15 +110,6 @@ but sometimes a quick and dirty solution is useful, and this is POSIX-compliant
 Run this from within the =tests= directory.
 
 See [[https://stackoverflow.com/a/345526][How can you diff two pipelines in Bash? | Stack Overflow]]
-# +See [[https://unix.stackexchange.com/a/11734][How to diff a file and output from the command? | unix.stackexchange]]+
-
-# This works:
-
-# #+begin_src shell :tangle no
-#   diff <(<test_conf_template.ini | ./templite.sh test_conf.secrets) test_conf.ini
-# #+end_src
-
-# +Still working on this:+
 
 #+begin_src shell :tangle tests/run_test.sh
   #! /usr/bin/env bash
@@ -131,8 +120,6 @@ See [[https://stackoverflow.com/a/345526][How can you diff two pipelines in Bash
   then
     echo "all good ✅"
   else
-    echo "problem encountered ⚠"
+    echo "problem encountered ⚠️"
   fi
 #+end_src
-
-# Got it.

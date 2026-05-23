@@ -6,5 +6,5 @@ if [ -z "${result}" ]
 then
   echo "all good ✅"
 else
-  echo "problem encountered ⚠"
+  echo "problem encountered ⚠️"
 fi
